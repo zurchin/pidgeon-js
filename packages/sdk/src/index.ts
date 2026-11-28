@@ -576,24 +576,6 @@ export type ApiKey = {
   last_used_at: string | null;
 };
 
-export type VercelTarget = 'production' | 'preview' | 'development';
-
-/** A key put on a Vercel project: where it went, and never the key. */
-export type DeliveredKey = {
-  id: string;
-  prefix: string;
-  name: string;
-  access: ApiKeyAccess;
-  pod_id: string | null;
-  delivered_to: {
-    vercel_project_id: string;
-    project_name: string;
-    env_name: string;
-    targets: VercelTarget[];
-    env_id: string;
-  };
-};
-
 export type BodyChoice = 'original' | 'clean';
 
 /** What to send, or what a draft says. `replyTo` is one of the inbox's messages. */
@@ -1451,33 +1433,6 @@ export class Pidgeon {
     }): Promise<{ id: string; key: string; prefix: string }> =>
       this.request('POST', '/v1/keys', {
         body: { name: input.name, access: input.access, pod_id: input.podId, test: input.test },
-      }),
-    /**
-     * Make a key and put it straight on a Vercel project as a sensitive
-     * variable, through the account's Vercel installation: the key is never
-     * in the answer. `targets`: production and preview when left out.
-     */
-    deliverToVercel: (input: {
-      name: string;
-      access?: ApiKeyAccess;
-      podId?: string;
-      test?: boolean;
-      vercelProjectId: string;
-      envName: string;
-      targets?: VercelTarget[];
-    }): Promise<DeliveredKey> =>
-      this.request('POST', '/v1/keys', {
-        body: {
-          name: input.name,
-          access: input.access,
-          pod_id: input.podId,
-          test: input.test,
-          deliver_to: {
-            vercel_project_id: input.vercelProjectId,
-            env_name: input.envName,
-            targets: input.targets,
-          },
-        },
       }),
     revoke: (id: string): Promise<void> => this.request('DELETE', `/v1/keys/${segment(id)}`),
   };

@@ -2,12 +2,12 @@
   "zurchin-sdk": {
     "dir": "packages/sdk",
     "name": "@zurchin/sdk",
-    "version": "2.16.1"
+    "version": "2.16.2"
   },
   "sdk": {
     "dir": "pidgeon/sdk",
     "name": "@pidgeon-ai/sdk",
-    "version": "2.16.1"
+    "version": "2.16.2"
   },
   "zurchin-cli": {
     "dir": "packages/cli",
@@ -22,12 +22,12 @@
   "zurchin-mcp": {
     "dir": "packages/mcp",
     "name": "@zurchin/mcp",
-    "version": "1.19.1"
+    "version": "1.19.2"
   },
   "mcp": {
     "dir": "pidgeon/mcp",
     "name": "@pidgeon-ai/mcp",
-    "version": "1.19.1"
+    "version": "1.19.2"
   },
   "zurchin-ai-sdk": {
     "dir": "packages/ai-sdk",

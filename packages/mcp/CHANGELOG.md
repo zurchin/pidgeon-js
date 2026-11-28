@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.19.2
+
+- `deliver_api_key_to_vercel` is removed: Zurchin's Vercel integration is gone, and
+  `POST /v1/keys` no longer takes `deliver_to`. `create_api_key` is unchanged and always
+  answers the key.
+
 ## 1.19.1
 
 - The description and README say Zurchin, zurchin.com and @zurchin.email, not Pidgeon. No code changed.

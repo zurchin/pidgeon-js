@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.16.2
+
+- `keys.deliverToVercel` and its types `DeliveredKey` and `VercelTarget` are removed:
+  Zurchin's Vercel integration is gone, and `POST /v1/keys` no longer takes `deliver_to`.
+  Make the key with `keys.create` and set it on the project yourself.
+
 ## 2.16.1
 
 - The description and README say Zurchin, zurchin.com and @zurchin.email, not Pidgeon. No code changed.
