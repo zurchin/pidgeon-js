@@ -18,30 +18,5 @@
     "dir": "pidgeon/cli",
     "name": "@pidgeon-ai/cli",
     "version": "2.7.1"
-  },
-  "zurchin-mcp": {
-    "dir": "packages/mcp",
-    "name": "@zurchin/mcp",
-    "version": "1.19.2"
-  },
-  "mcp": {
-    "dir": "pidgeon/mcp",
-    "name": "@pidgeon-ai/mcp",
-    "version": "1.19.2"
-  },
-  "zurchin-ai-sdk": {
-    "dir": "packages/ai-sdk",
-    "name": "@zurchin/ai-sdk",
-    "version": "1.2.1"
-  },
-  "ai-sdk": {
-    "dir": "pidgeon/ai-sdk",
-    "name": "@pidgeon-ai/ai-sdk",
-    "version": "1.2.1"
-  },
-  "zurchin-n8n": {
-    "dir": "packages/n8n",
-    "name": "@zurchin/n8n-nodes-zurchin",
-    "version": "1.1.1"
   }
 }

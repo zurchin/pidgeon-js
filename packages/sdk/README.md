@@ -102,9 +102,8 @@ const { agent, key } = await pidgeon.agents.setUp({
 });
 ```
 
-From a terminal or a coding agent, `@zurchin/cli` and `@zurchin/mcp`
-do the same, and keep the key in a file on your machine
-(`@zurchin/sdk/node`: `setUpAgent`, `agentFromKeyFile`).
+From a terminal or a coding agent, `@zurchin/cli` does the same, and keeps
+the key in a file on your machine (`@zurchin/sdk/node`: `setUpAgent`, `agentFromKeyFile`).
 
 ### Sign its requests
 

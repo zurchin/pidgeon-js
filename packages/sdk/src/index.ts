@@ -25,8 +25,8 @@ export { DECLARED_AGENT_TOKENS, declaredAgentToken } from './declared-agents.ts'
 
 /**
  * Where the API is: zurchin.com since the switch from Pidgeon (pidgeon.ai keeps
- * answering the API for six months, so a client pointed there still works). `auth.ts`, the CLI, the MCP server
- * and the AI SDK tools read it from here.
+ * answering the API for six months, so a client pointed there still works). `auth.ts` and the CLI
+ * read it from here.
  */
 export const DEFAULT_BASE_URL = 'https://zurchin.com';
 

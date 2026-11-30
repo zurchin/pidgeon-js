@@ -3,7 +3,7 @@ name: Publish
 # Tag-driven, and the tag names the package: `<prefix>-v<version>`, where
 # `release.json` (written by every sync) says which directory each prefix
 # publishes. Before the switch to Zurchin: `sdk-v2.0.0` publishes
-# `@pidgeon-ai/sdk` 2.0.0, and so on for cli, mcp, ai-sdk and n8n. After it:
+# `@pidgeon-ai/sdk` 2.0.0, and so on for cli. After it:
 # `zurchin-sdk-v*` publishes `@zurchin/sdk` from `packages/sdk`, and `sdk-v*`
 # the last `@pidgeon-ai/sdk`, which re-exports it, from `pidgeon/sdk`.
 # The release job in the private repository (`scripts/release.ts`) cuts the
@@ -21,14 +21,8 @@ on:
     tags:
       - 'sdk-v*'
       - 'cli-v*'
-      - 'mcp-v*'
-      - 'ai-sdk-v*'
-      - 'n8n-v*'
       - 'zurchin-sdk-v*'
       - 'zurchin-cli-v*'
-      - 'zurchin-mcp-v*'
-      - 'zurchin-ai-sdk-v*'
-      - 'zurchin-n8n-v*'
   workflow_dispatch:
     inputs:
       package:
@@ -90,8 +84,8 @@ jobs:
             exit 1
           fi
 
-      # `...` builds its dependencies first: the CLI and the MCP server compile
-      # against the SDK's emitted types.
+      # `...` builds its dependencies first: the CLI compiles against the
+      # SDK's emitted types.
       - name: Build
         run: pnpm --filter "${{ steps.package.outputs.npm }}..." build
 
@@ -113,73 +107,3 @@ jobs:
           # npm's OIDC exchange reports a refusal only at this log level, then
           # falls through to a token that does not exist and answers a bare 404.
           npm publish "$tarball" --access public --provenance --loglevel silly
-
-      # The official MCP registry (registry.modelcontextprotocol.io), which is
-      # how a coding agent finds a server it was not told about. Runs for the
-      # package with a server.json, only when MCP_REGISTRY_KEY is set. The
-      # namespace is the domain reversed (`ai.pidgeon/` is pidgeon.ai,
-      # `com.zurchin/` is zurchin.com), proved with this key's public half: by
-      # DNS, a TXT record on the domain, or else over HTTPS, in
-      # https://<domain>/.well-known/mcp-registry-auth, which the app serves on
-      # every host it answers. Listing `com.zurchin/mcp` marks `ai.pidgeon/mcp`
-      # deprecated, pointing at it.
-      - name: List in the MCP registry
-        if: hashFiles(format('{0}/server.json', steps.package.outputs.dir)) != ''
-        working-directory: ${{ steps.package.outputs.dir }}
-        env:
-          MCP_REGISTRY_KEY: ${{ secrets.MCP_REGISTRY_KEY }}
-        run: |
-          if [ -z "$MCP_REGISTRY_KEY" ]; then
-            echo "::notice::MCP_REGISTRY_KEY is not set; not listing in the MCP registry."
-            exit 0
-          fi
-          curl -sSfL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.9/mcp-publisher_linux_amd64.tar.gz | tar xz mcp-publisher
-          version=$(node -p "require('./package.json').version")
-          npm_name=$(node -p "require('./package.json').name")
-          server=$(node -p "require('./server.json').name")
-          # ai.pidgeon/mcp → pidgeon.ai
-          domain=$(node -p "process.argv[1].split('/')[0].split('.').reverse().join('.')" "$server")
-          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            npm view "$npm_name@$version" version >/dev/null 2>&1 && break
-            sleep 10
-          done
-          listed() {
-            curl -sSf "https://registry.modelcontextprotocol.io/v0/servers?search=$server&limit=100" \
-              | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.exit(JSON.parse(s).servers.some(e=>e.server.name===process.argv[2]&&e.server.version===process.argv[1])?0:1))" "$version" "$server"
-          }
-          login() {
-            ./mcp-publisher login dns --domain "$1" --private-key "$MCP_REGISTRY_KEY" \
-              || ./mcp-publisher login http --domain "$1" --private-key "$MCP_REGISTRY_KEY"
-          }
-          if listed; then
-            echo "::notice::The MCP registry already lists $version."
-          else
-            login "$domain"
-            # The registry checks npm itself, and can see the new version minutes after npm says it
-            # has it (20 November: refused with a 404 for 1.13.0): try again rather than fail.
-            for attempt in 1 2 3 4 5 6; do
-              ./mcp-publisher publish && break
-              [ "$attempt" = 6 ] && exit 1
-              sleep 30
-            done
-            # And it can take minutes to list what it accepted (20 November: over one).
-            for attempt in $(seq 1 30); do
-              listed && break
-              [ "$attempt" = 30 ] && { echo "The MCP registry does not list $version five minutes after publishing." >&2; exit 1; }
-              sleep 10
-            done
-          fi
-          # Not behind the publish: a rerun of a listed version (workflow_dispatch,
-          # package zurchin-mcp) still deprecates, and skips it once nothing is active.
-          still_active() {
-            curl -sSf "https://registry.modelcontextprotocol.io/v0/servers?search=ai.pidgeon/mcp&limit=100" \
-              | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.exit(JSON.parse(s).servers.some(e=>e.server.name==='ai.pidgeon/mcp'&&e._meta?.['io.modelcontextprotocol.registry/official']?.status==='active')?0:1))"
-          }
-          if [ "$server" = "com.zurchin/mcp" ] && still_active; then
-            login pidgeon.ai
-            # --yes: with --all-versions it asks "Continue? [y/N]" on stdin, and a
-            # run has no one to answer (zurchin-mcp-v1.19.0 stopped there).
-            # mcp-publisher v1.8.9, cmd/publisher/commands/status.go.
-            ./mcp-publisher status --status deprecated --all-versions --yes \
-              --message "Pidgeon is now Zurchin: com.zurchin/mcp" ai.pidgeon/mcp
-          fi

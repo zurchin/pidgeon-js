@@ -1,1 +1,0 @@
-export * from '@zurchin/mcp';
