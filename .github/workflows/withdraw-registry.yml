@@ -1,0 +1,22 @@
+name: Withdraw from the MCP registry
+# One-off (Patrick, 30 November: no integrations but Claude and OpenAI).
+# Marks com.zurchin/mcp and ai.pidgeon/mcp deleted in registry.modelcontextprotocol.io.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  withdraw:
+    runs-on: ubuntu-latest
+    env:
+      MCP_REGISTRY_KEY: ${{ secrets.MCP_REGISTRY_KEY }}
+    steps:
+      - run: |
+          curl -sSfL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.9/mcp-publisher_linux_amd64.tar.gz | tar xz mcp-publisher
+          login() {
+            ./mcp-publisher login dns --domain "$1" --private-key "$MCP_REGISTRY_KEY" \
+              || ./mcp-publisher login http --domain "$1" --private-key "$MCP_REGISTRY_KEY"
+          }
+          login zurchin.com
+          ./mcp-publisher status --status deleted --all-versions --yes --message "Discontinued" com.zurchin/mcp
+          login pidgeon.ai
+          ./mcp-publisher status --status deleted --all-versions --yes --message "Discontinued" ai.pidgeon/mcp
